@@ -9,7 +9,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 from tablib import Dataset
 from .resources import PendingTicketResource, TicketStatusUpdateResource
-from apps.users.models import User
+from apps.users.models import User as UserModel
 
 
 class CSVExportService:
@@ -35,11 +35,8 @@ class CSVExportService:
             content_type='text/csv'
         )
         
-        # Customize filename based on user type
-        if user and hasattr(user, 'role') and user.role == User.ROLE_ASSOCIATE:
-            filename = f"my_pending_tickets_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
-        else:
-            filename = f"pending_tickets_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        # Use a standard filename for all users
+        filename = f"pending_tickets_{timezone.now().strftime('%Y%m%d_%H%M%S')}.csv"
             
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
         

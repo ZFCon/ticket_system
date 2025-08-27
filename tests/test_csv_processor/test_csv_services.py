@@ -6,6 +6,7 @@ import pytest
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from apps.tickets.models import Ticket
+from apps.users.models import User as UserModel
 from apps.csv_processor.services import (
     CSVExportService, CSVProcessorService, CSVImportService, CSVWorkflowService
 )
@@ -24,15 +25,15 @@ class CSVExportServiceTest(TestCase):
             username='testuser',
             email='test@example.com',
             password='testpass123',
-            role='Associate'
+            role=UserModel.ROLE_ASSOCIATE
         )
         
         # Create test tickets
         self.pending_ticket1 = Ticket.objects.create(
             title='Test Ticket 1',
             description='Test description 1',
-            severity='medium',
-            status='pending',
+            severity=Ticket.SEVERITY_MEDIUM,
+            status=Ticket.STATUS_PENDING,
             due_date=date.today() + timedelta(days=7),
             created_by=self.user
         )
@@ -40,8 +41,8 @@ class CSVExportServiceTest(TestCase):
         self.pending_ticket2 = Ticket.objects.create(
             title='Test Ticket 2',
             description='Test description 2',
-            severity='high',
-            status='pending',
+            severity=Ticket.SEVERITY_HIGH,
+            status=Ticket.STATUS_PENDING,
             due_date=date.today() + timedelta(days=3),
             created_by=self.user
         )
@@ -50,8 +51,8 @@ class CSVExportServiceTest(TestCase):
         self.draft_ticket = Ticket.objects.create(
             title='Draft Ticket',
             description='Draft description',
-            severity='low',
-            status='draft',
+            severity=Ticket.SEVERITY_LOW,
+            status=Ticket.STATUS_DRAFT,
             due_date=date.today() + timedelta(days=10),
             created_by=self.user
         )
@@ -76,7 +77,7 @@ class CSVExportServiceTest(TestCase):
         
         # Check that only pending tickets are included
         statuses = [row[dataset.headers.index('status')] for row in dataset]
-        self.assertTrue(all(status == 'pending' for status in statuses))
+        self.assertTrue(all(status == Ticket.STATUS_PENDING for status in statuses))
     
     def test_export_pending_tickets_http_response(self):
         """Test exporting pending tickets as HTTP response."""
@@ -89,7 +90,7 @@ class CSVExportServiceTest(TestCase):
     def test_export_no_pending_tickets(self):
         """Test export when no pending tickets exist."""
         # Change all tickets to non-pending status
-        Ticket.objects.filter(status='pending').update(status='draft')
+        Ticket.objects.filter(status=Ticket.STATUS_PENDING).update(status=Ticket.STATUS_DRAFT)
         
         csv_content = CSVExportService.export_pending_tickets_to_string()
         dataset = Dataset()

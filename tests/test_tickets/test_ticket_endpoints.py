@@ -151,7 +151,7 @@ class TestTicketEndpoints:
         ticket = TicketFactory(created_by=user)
         history = TicketHistoryFactory(ticket=ticket, action_type='created')
         
-        url = reverse('tickets:ticket-detail', kwargs={'uuid': ticket.id})
+        url = reverse('tickets:ticket-detail', kwargs={'id': ticket.id})
         
         # Test successful retrieval
         response = client.get(url)
@@ -194,7 +194,7 @@ class TestTicketEndpoints:
         
         # Test successful soft delete
         draft_ticket = DraftTicketFactory(created_by=user)
-        url = reverse('tickets:ticket-detail', kwargs={'uuid': draft_ticket.id})
+        url = reverse('tickets:ticket-detail', kwargs={'id': draft_ticket.id})
         
         response = client.delete(url)
         assert response.status_code == status.HTTP_204_NO_CONTENT
@@ -209,15 +209,15 @@ class TestTicketEndpoints:
         
         # Test deletion forbidden for pending status
         pending_ticket = PendingTicketFactory(created_by=user)
-        url = reverse('tickets:ticket-detail', kwargs={'uuid': pending_ticket.id})
+        url = reverse('tickets:ticket-detail', kwargs={'id': pending_ticket.id})
         
         response = client.delete(url)
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert 'Cannot delete ticket in current status' in response.data['error']
         
         # Test deletion forbidden for open status
-        open_ticket = TicketFactory(created_by=user, status='Open')
-        url = reverse('tickets:ticket-detail', kwargs={'uuid': open_ticket.id})
+        open_ticket = TicketFactory(created_by=user, status=Ticket.STATUS_OPEN)
+        url = reverse('tickets:ticket-detail', kwargs={'id': open_ticket.id})
         
         response = client.delete(url)
         assert response.status_code == status.HTTP_403_FORBIDDEN
@@ -301,7 +301,7 @@ class TestTicketEndpoints:
         associate = AssociateUserFactory()
         draft_ticket = DraftTicketFactory(created_by=associate, severity='Medium')
         
-        url = reverse('tickets:ticket-review', kwargs={'uuid': draft_ticket.id})
+        url = reverse('tickets:ticket-review', kwargs={'id': draft_ticket.id})
         
         # Test successful approval
         approval_data = {'action': 'approve'}
@@ -320,7 +320,7 @@ class TestTicketEndpoints:
 
         # Test severity change with escalation
         draft_ticket2 = DraftTicketFactory(created_by=associate, severity='Low')
-        url2 = reverse('tickets:ticket-review', kwargs={'uuid': draft_ticket2.id})
+        url2 = reverse('tickets:ticket-review', kwargs={'id': draft_ticket2.id})
         
         escalation_data = {
             'action': 'change_severity',
@@ -346,7 +346,7 @@ class TestTicketEndpoints:
 
         # Test severity change with approval
         draft_ticket3 = DraftTicketFactory(created_by=associate, severity='High')
-        url3 = reverse('tickets:ticket-review', kwargs={'uuid': draft_ticket3.id})
+        url3 = reverse('tickets:ticket-review', kwargs={'id': draft_ticket3.id})
         
         downgrade_data = {
             'action': 'change_severity',
@@ -388,7 +388,7 @@ class TestTicketEndpoints:
         ]
         
         for test_ticket, test_data, expected_status, expected_error in error_test_cases:
-            test_url = reverse('tickets:ticket-review', kwargs={'uuid': test_ticket.id})
+            test_url = reverse('tickets:ticket-review', kwargs={'id': test_ticket.id})
             response = client.post(test_url, test_data, format='json')
             assert response.status_code == expected_status
             if expected_error:
@@ -487,12 +487,12 @@ class TestTicketEndpoints:
         endpoints_to_test = [
             ('GET', reverse('tickets:ticket-list-create')),
             ('POST', reverse('tickets:ticket-list-create')),
-            ('GET', reverse('tickets:ticket-detail', kwargs={'uuid': ticket.id})),
-            ('PATCH', reverse('tickets:ticket-detail', kwargs={'uuid': ticket.id})),
-            ('DELETE', reverse('tickets:ticket-detail', kwargs={'uuid': ticket.id})),
+            ('GET', reverse('tickets:ticket-detail', kwargs={'id': ticket.id})),
+            ('PATCH', reverse('tickets:ticket-detail', kwargs={'id': ticket.id})),
+            ('DELETE', reverse('tickets:ticket-detail', kwargs={'id': ticket.id})),
             ('POST', reverse('tickets:ai-suggest-severity')),
-            ('POST', reverse('tickets:ticket-review', kwargs={'uuid': ticket.id})),
-            ('GET', reverse('tickets:ticket-history', kwargs={'uuid': ticket.id})),
+            ('POST', reverse('tickets:ticket-review', kwargs={'id': ticket.id})),
+            ('GET', reverse('tickets:ticket-history', kwargs={'id': ticket.id})),
         ]
         
         # Test all endpoints require authentication
@@ -516,11 +516,11 @@ class TestTicketEndpoints:
         invalid_uuid = '12345678-1234-5678-9012-123456789012'
         
         endpoints_404 = [
-            ('GET', reverse('tickets:ticket-detail', kwargs={'uuid': invalid_uuid})),
-            ('PATCH', reverse('tickets:ticket-detail', kwargs={'uuid': invalid_uuid})),
-            ('DELETE', reverse('tickets:ticket-detail', kwargs={'uuid': invalid_uuid})),
-            ('POST', reverse('tickets:ticket-review', kwargs={'uuid': invalid_uuid})),
-            ('GET', reverse('tickets:ticket-history', kwargs={'uuid': invalid_uuid})),
+            ('GET', reverse('tickets:ticket-detail', kwargs={'id': invalid_uuid})),
+            ('PATCH', reverse('tickets:ticket-detail', kwargs={'id': invalid_uuid})),
+            ('DELETE', reverse('tickets:ticket-detail', kwargs={'id': invalid_uuid})),
+            ('POST', reverse('tickets:ticket-review', kwargs={'id': invalid_uuid})),
+            ('GET', reverse('tickets:ticket-history', kwargs={'id': invalid_uuid})),
         ]
         
         for method, url in endpoints_404:

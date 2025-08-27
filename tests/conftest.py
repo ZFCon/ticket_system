@@ -5,7 +5,7 @@ Pytest configuration and fixtures for the ticket management system.
 import pytest
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
-from rest_framework.authtoken.models import Token
+from apps.users.models import User as UserModel
 
 User = get_user_model()
 
@@ -23,7 +23,7 @@ def associate_user(db):
         username='associate_test',
         email='associate@test.com',
         password='testpass123',
-        role='Associate'
+        role=UserModel.ROLE_ASSOCIATE
     )
     return user
 
@@ -35,7 +35,7 @@ def manager_user(db):
         username='manager_test',
         email='manager@test.com',
         password='testpass123',
-        role='Manager'
+        role=UserModel.ROLE_MANAGER
     )
     return user
 
@@ -43,16 +43,14 @@ def manager_user(db):
 @pytest.fixture
 def authenticated_associate(api_client, associate_user):
     """Return an authenticated API client for Associate user."""
-    token, created = Token.objects.get_or_create(user=associate_user)
-    api_client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+    api_client.force_authenticate(user=associate_user)
     return api_client, associate_user
 
 
 @pytest.fixture
 def authenticated_manager(api_client, manager_user):
     """Return an authenticated API client for Manager user."""
-    token, created = Token.objects.get_or_create(user=manager_user)
-    api_client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+    api_client.force_authenticate(user=manager_user)
     return api_client, manager_user
 
 

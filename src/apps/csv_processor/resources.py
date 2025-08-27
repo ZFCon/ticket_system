@@ -5,7 +5,7 @@ Django import-export resources for CSV processing.
 from import_export import resources, fields
 from import_export.widgets import ForeignKeyWidget
 from apps.tickets.models import Ticket
-from apps.users.models import User
+from apps.users.models import User, User as UserModel
 
 
 class TicketResource(resources.ModelResource):
@@ -51,22 +51,16 @@ class PendingTicketResource(TicketResource):
     """
     
     def __init__(self, user=None):
-        """Initialize with optional user for filtering."""
+        """Initialize with optional user parameter (for backward compatibility)."""
         super().__init__()
-        self.user = user
+        # Note: user parameter is kept for backward compatibility but not used for filtering
     
     def get_queryset(self):
-        """Filter to only pending, non-deleted tickets created by the user."""
-        queryset = Ticket.objects.filter(
+        """Filter to only pending, non-deleted tickets."""
+        return Ticket.objects.filter(
             status=Ticket.STATUS_PENDING,
             is_deleted=False
         ).select_related('created_by').order_by('-created_at')
-        
-        # Filter by user if provided (for associates to see only their tickets)
-        if self.user and hasattr(self.user, 'role') and self.user.role == User.ROLE_ASSOCIATE:
-            queryset = queryset.filter(created_by=self.user)
-        
-        return queryset
 
 
 class TicketStatusUpdateResource(resources.ModelResource):

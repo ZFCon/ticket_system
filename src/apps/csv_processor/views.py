@@ -17,13 +17,13 @@ from ..users.permissions import IsManager
 class CSVExportView(APIView):
     """
     Export pending tickets to CSV format.
-    Associates can export their own tickets, managers can export all tickets.
+    All authenticated users can export all pending tickets.
     """
     permission_classes = [IsAuthenticated]
     
     @extend_schema(
         summary="Export pending tickets to CSV",
-        description="Export pending tickets to CSV format. Associates export their own tickets, managers export all tickets.",
+        description="Export pending tickets to CSV format. All authenticated users can export all pending tickets.",
         responses={
             200: OpenApiResponse(description="CSV file download"),
             403: OpenApiResponse(description="Permission denied"),
@@ -32,7 +32,7 @@ class CSVExportView(APIView):
     def get(self, request):
         """
         Export pending tickets as CSV file.
-        Associates get their own tickets, managers get all tickets.
+        All authenticated users get all pending tickets.
         """
         try:
             return CSVExportService.export_pending_tickets()
